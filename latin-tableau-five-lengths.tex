@@ -1,0 +1,527 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[margin=0.94in]{geometry}
+\usepackage{array,booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+\definecolor{inkblue}{RGB}{24,68,94}
+\definecolor{softbg}{RGB}{245,248,251}
+\definecolor{accentred}{RGB}{154,48,40}
+\definecolor{accentgold}{RGB}{176,125,28}
+\usepackage[colorlinks=true,linkcolor=blue!42!black,citecolor=blue!42!black,urlcolor=blue!48!black]{hyperref}
+\hypersetup{
+  pdftitle={The Latin Tableau Conjecture for at most five distinct row lengths},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfkeywords={Latin tableau conjecture, Ferrers diagram, dominant coloring, bipartite matching, normal fan, polarized vertex cover, integral lifting, Vlach obstruction}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\area}{\operatorname{area}}
+\newcommand{\doiref}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks
+
+\title{\bfseries The Latin Tableau Conjecture for at most\\five distinct row lengths}
+\author{Peiwei Wu \qquad Qian Peng\thanks{Corresponding author. E-mail: \href{mailto:qianpeng@student.unimelb.edu.au}{\nolinkurl{qianpeng@student.unimelb.edu.au}}.}}
+\date{4 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D$ be a finite Ferrers diagram, and for each $k \ge 0$ let $h_D(k)$ denote the maximum number of cells of $D$ covered by a union of $k$ matchings (sets of cells with at most one cell per row and per column). The Latin Tableau Conjecture of Chow and Tiefenbruck asks whether $D$ admits a proper coloring---no repeated color in any row or column---whose color-size partition is dominated by the successive increments $q_k = h_D(k) - h_D(k-1)$. We prove the conjecture in full generality for every Ferrers diagram having at most five distinct positive row lengths, with no restriction on row multiplicities, board dimensions, or number of colors.
+
+The proof separates into a real feasibility problem and a finite integral lifting problem. First, using rank-ticket tables and a stable-matching straightening pass, we express both real and integral proper colorings for an arbitrary number~$r$ of distinct row lengths as an exact Minkowski-sum membership problem in $\binom{r-1}{2}$ northwest prefix coordinates. Coarsening the common normal fan of the resulting matching polytopes reduces $r = 5$ to $136$ directed linear price tests in $82$ transpose classes (and yields an immediate closed-form proof of the unrestricted $r = 4$ case). We establish all $136$ five-length price inequalities on the full $10$-dimensional nonnegative orthant of group sizes via an exact rational certificate archive combining polarized vertex-cover bilinear forms, cumulative level-budget sharing, and acyclic matching-price transfers across $10{,}299$ base chambers and $11{,}227$ leaves, independently audited to exact normalized simplex volume~$1$ over $130{,}435$ simplices. Second, realizing boundary transfers as auxiliary transportation tables reduces integral lifting for $r = 5$ to a $13$-edge bipartite graph $G_5$. Exhaustive modular fundamental-cycle enumeration certifies exact integral lifts for all $75{,}938$ fractional residual vertices. Finally, we prove that arbitrary-margin multi-layer integral lifting on the triangular group graph $G_r$ holds if and only if $r \le 5$: for every $r \ge 6$, $G_r$ contains a $3 \times 4$ rectangle admitting Vlach's six-layer half-integral obstruction. Core algebraic inequalities underlying the polarized certificates and price transfers are additionally checked in Lean~4.33.1.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords.}\quad Latin tableau conjecture, Ferrers diagram, dominant coloring, edge coloring, matching polytopes, normal fan, integral lifting.\\
+\textbf{MSC 2020.}\quad 05A17, 05C15, 05C70, 52B20.
+
+\section{Introduction}\label{sec:intro}
+
+A \emph{Ferrers diagram} (or Young diagram) $D$ of partition shape $\lambda = (\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_m > 0)$ is the finite cell set $\{(i,j) \in \Z^2 : 1 \le i \le m,\; 1 \le j \le \lambda_i\}$. A \emph{proper coloring} (or \emph{Latin tableau}) of $D$ assigns a positive integer color to every cell so that no color repeats within any row or column. The weakly decreasing partition $\mu = (\mu_1 \ge \mu_2 \ge \dots \ge \mu_L > 0)$ of $|D|$ recording the color frequencies is called the \emph{type} of the coloring.
+
+Each color class is a matching in the bipartite row-column incidence graph of $D$. Consequently, for every integer $k \ge 0$, the sum $\mu_1 + \dots + \mu_k$ of the $k$ largest color frequencies cannot exceed $h_D(k)$, the maximum number of cells of $D$ covered by a union of $k$ matchings. By K\H{o}nig's theorem and bipartite flow duality, $h_D$ is discrete-concave, so its successive differences
+\[
+  q_k(D) = h_D(k) - h_D(k-1) \qquad (k = 1, 2, \dots)
+\]
+form a partition $q(D)$ of $|D|$, called the \emph{dominant type} of $D$. A proper coloring of type $q(D)$ is a \emph{dominant coloring}. By Kempe-chain alternating-path balancing on pairs of colors, $D$ admits a proper coloring of every partition type $\mu$ dominated by $q(D)$---that is, satisfying $\sum_{i=1}^k \mu_i \le h_D(k)$ for all $k \ge 1$---if and only if $D$ admits a dominant coloring \cite{CT25}.
+
+Motivated by Rota's basis conjecture and the wide-partition conjecture, Chow and Tiefenbruck \cite{CT25} proposed the \emph{Latin Tableau Conjecture}: every Ferrers diagram $D$ admits a dominant coloring. They proved that the first four parts of $q(D)$ are simultaneously attainable on every diagram and verified the conjecture computationally on small boards. Grouping consecutive equal-length rows and equal-height columns into blocks has proved especially effective for bounded numbers of distinct row lengths: Allsop, Kotlar, and Wanless \cite{AKW25} resolved the wide-partition case for three distinct row lengths via group allocations; in earlier work \cite{WP26}, we proved the unrestricted three-length case and bounded four-length families (primitive shorter side at most~$12$, or all eight group sizes at most~$5$) while leaving the unrestricted four-length case open.
+
+\paragraph{Main results.}
+In this paper we settle the Latin Tableau Conjecture completely for every Ferrers diagram with at most five distinct positive row lengths, without any bound on multiplicities, dimensions, or number of colors, and we identify the exact combinatorial threshold where arbitrary-margin multi-layer integral lifting breaks down.
+
+\begin{theorem}[Five-length Latin Tableau Theorem]\label{thm:main}
+Every Ferrers diagram $D$ with at most five distinct positive row lengths admits a proper coloring of every integer partition type $\mu$ satisfying $\sum_{i=1}^k \mu_i \le h_D(k)$ for all $k \ge 1$. In particular, $D$ admits a dominant coloring.
+\end{theorem}
+
+Every diagram with $r < 5$ distinct positive row lengths embeds into the $r = 5$ block family by appending $5 - r$ zero row groups and prepending $5 - r$ zero column groups; since our real feasibility proof covers the entire closed nonnegative orthant $\R_{\ge 0}^{10}$ and our integral lifting theorem allows arbitrary zero margins, Theorem~\ref{thm:main} covers all $r \le 5$ uniformly. Furthermore, for $r = 4$ our normal-fan coarsening yields a short closed-form proof requiring no computer search (Section~\ref{sec:fan}).
+
+The proof of Theorem~\ref{thm:main} splits cleanly into two steps: (i)~existence of a \emph{fractional} (real-valued) proper filling for every admissible type on $\R_{\ge 0}^{10}$ (Section~\ref{sec:polarized}), and (ii)~lifting any fractional multi-layer group-allocation table with integral margins and integral edge totals to an \emph{integral} table on the triangular group graph $G_r$ (Section~\ref{sec:lift}). The second step hits a sharp phase transition at $r = 5$.
+
+\begin{theorem}[Exact integral lifting and sharpness at $r = 5$]\label{thm:sharp}
+For each integer $r \ge 1$, let $G_r = \{(i,j) \in \{1,\dots,r\}^2 : i + j \le r + 1\}$ be the triangular group-block bipartite graph. Every finite nonnegative real stack of tables on $G_r$ with integer layer row- and column-margins and integer edge totals admits a nonnegative integral stack with the same layer margins and edge totals if and only if $r \le 5$.
+\end{theorem}
+
+Note that Theorem~\ref{thm:sharp} concerns \emph{arbitrary} integer layer margins on $G_r$; the six-layer obstruction for $r \ge 6$ does not exhibit a counterexample to the Latin Tableau Conjecture, where layer margins come from initial rank intervals and block areas are outer products $h_i w_j$, but it proves that lifting fractional solutions for $r \ge 6$ must exploit that extra structure.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=0.82cm, y=0.82cm, >=stealth,
+  cell/.style={draw=inkblue!70, fill=softbg, minimum size=0.82cm, inner sep=0pt, font=\scriptsize},
+  freecell/.style={draw=inkblue, fill=inkblue!16, minimum size=0.82cm, inner sep=0pt, font=\scriptsize\bfseries},
+  diagcell/.style={draw=accentgold!80!black, fill=accentgold!14, minimum size=0.82cm, inner sep=0pt, font=\scriptsize},
+  vnode/.style={circle, draw=inkblue!85, fill=white, inner sep=1.8pt, font=\scriptsize\bfseries}
+]
+  % Left: 5x5 staircase Ferrers block diagram
+  \node[font=\small\bfseries, text=inkblue] at (2.0, 4.95) {(a) Five-length block staircase ($15$ blocks)};
+  \foreach \i/\y in {1/3.8, 2/2.8, 3/1.8, 4/0.8, 5/-0.2} {
+    \node[font=\footnotesize] at (-0.82, \y) {$h_{\i}$};
+  }
+  \foreach \j/\x in {1/0, 2/1, 3/2, 4/3, 5/4} {
+    \node[font=\footnotesize] at (\x, 4.52) {$w_{\j}$};
+  }
+  % Free coordinates K: i+j < 5 (6 cells)
+  \node[freecell] at (0, 3.8) {$1,1$};
+  \node[freecell] at (1, 3.8) {$1,2$};
+  \node[freecell] at (2, 3.8) {$1,3$};
+  \node[freecell] at (0, 2.8) {$2,1$};
+  \node[freecell] at (1, 2.8) {$2,2$};
+  \node[freecell] at (0, 1.8) {$3,1$};
+  % Sub-antidiagonal i+j = 5 (4 cells)
+  \node[cell] at (3, 3.8) {$1,4$};
+  \node[cell] at (2, 2.8) {$2,3$};
+  \node[cell] at (1, 1.8) {$3,2$};
+  \node[cell] at (0, 0.8) {$4,1$};
+  % Antidiagonal i+j = 6 (5 cells)
+  \node[diagcell] at (4, 3.8) {$1,5$};
+  \node[diagcell] at (3, 2.8) {$2,4$};
+  \node[diagcell] at (2, 1.8) {$3,3$};
+  \node[diagcell] at (1, 0.8) {$4,2$};
+  \node[diagcell] at (0, -0.2) {$5,1$};
+
+  \node[freecell, minimum size=0.34cm] at (1.55, 0.15) {};
+  \node[font=\scriptsize, anchor=west] at (1.85, 0.15) {Free coordinates $K$ ($m=6$)};
+  \node[diagcell, minimum size=0.34cm] at (1.55, -0.45) {};
+  \node[font=\scriptsize, anchor=west] at (1.85, -0.45) {Antidiagonal ($i+j=6$)};
+
+  % Right: 13-edge bipartite graph G'_5 (4+4 vertices)
+  \node[font=\small\bfseries, text=inkblue] at (9.9, 4.95) {(b) Reduced $13$-edge core $G'_5$};
+  \foreach \i/\y in {1/3.8, 2/2.7, 3/1.6, 4/0.5} {
+    \node[vnode] (R\i) at (7.8, \y) {$r_{\i}$};
+  }
+  \foreach \j/\y in {1/3.8, 2/2.7, 3/1.6, 4/0.5} {
+    \node[vnode] (C\j) at (12.0, \y) {$c_{\j}$};
+  }
+  \draw[inkblue!80, line width=0.7pt] (R1) -- (C1);
+  \draw[inkblue!80, line width=0.7pt] (R1) -- (C2);
+  \draw[inkblue!80, line width=0.7pt] (R1) -- (C3);
+  \draw[inkblue!80, line width=0.7pt] (R1) -- (C4);
+  \draw[inkblue!80, line width=0.7pt] (R2) -- (C1);
+  \draw[inkblue!80, line width=0.7pt] (R2) -- (C2);
+  \draw[inkblue!80, line width=0.7pt] (R2) -- (C3);
+  \draw[inkblue!80, line width=0.7pt] (R2) -- (C4);
+  \draw[inkblue!80, line width=0.7pt] (R3) -- (C1);
+  \draw[inkblue!80, line width=0.7pt] (R3) -- (C2);
+  \draw[inkblue!80, line width=0.7pt] (R3) -- (C3);
+  \draw[inkblue!80, line width=0.7pt] (R4) -- (C1);
+  \draw[inkblue!80, line width=0.7pt] (R4) -- (C2);
+  \node[font=\scriptsize, text=black!75, align=center] at (9.9, -0.55) {Cycle space dim.\ $= 6$, $39$ simple cycles\\All $75{,}938$ fractional vertices lift integrally};
+\end{tikzpicture}
+\caption{(a)~The $15$ occupied group blocks of $G_5$: $6$ northwest coordinates $K = \{(i,j) : i+j < 5\}$ parameterize the free ticket mass once layer margins are fixed. (b)~After peeling off the forced degree-one blocks $(1,5)$ and $(5,1)$, multi-layer integral lifting reduces to the $13$-edge bipartite graph $G'_5$ ($i+j \le 6$ on $\{1,2,3,4\}^2$). For every $r \ge 6$, $G_r$ contains $K_{3,4}$, where Vlach's six-layer half-integral obstruction prevents universal integral lifting.}
+\label{fig:staircase}
+\end{figure}
+
+\paragraph{Organization.}
+Section~\ref{sec:tickets} establishes the rank-ticket equivalence for arbitrary~$r$ and derives the common-quota Minkowski-sum criterion in $\R^K$. Section~\ref{sec:fan} coarsens the common normal fan of the $43$ matching polytopes for $r = 5$ to $136$ directed price rays ($82$ transpose classes) and notes the closed-form proof for $r = 4$. Section~\ref{sec:polarized} proves the polarized vertex-cover cone criterion, cumulative level-budget sharing, and acyclic price transfers, and presents the complete five-length real feasibility certificate and its independent normalized-volume audit. Section~\ref{sec:lift} proves Theorem~\ref{thm:sharp} (both the exhaustive $75{,}938$-vertex lifting proof on $G'_5$ and Vlach's counterexample for $r \ge 6$), thereby completing Theorem~\ref{thm:main}. Section~\ref{sec:verif} summarizes computational reproducibility, the Lean~4.33.1 formal proofs, and author contributions.
+
+\section{Rank-ticket tables and the common-quota criterion}\label{sec:tickets}
+
+Let $D$ be a Ferrers diagram with $r$ distinct positive row lengths. Group consecutive equal-length rows from north to south into $r$ row groups of sizes $h_1,\dots,h_r > 0$, and consecutive equal-height columns from west to east into $r$ column groups of sizes $w_1,\dots,w_r > 0$. Write the prefix sums
+\[
+  H_0 = W_0 = 0, \qquad H_i = \sum_{a=1}^i h_a, \qquad W_j = \sum_{b=1}^j w_b \qquad (1 \le i,j \le r).
+\]
+The occupied group blocks form the staircase
+\[
+  G_r = \{(i,j) \in \{1,\dots,r\}^2 : i + j \le r + 1\},
+\]
+and block $(i,j) \in G_r$ has physical area $B_{ij} = h_i w_j$. A subset $J \subseteq G_r$ is a \emph{northwest ideal} if $(i',j') \in J$ whenever $(i,j) \in J$ and $1 \le i' \le i$, $1 \le j' \le j$.
+
+\subsection{Rank-ticket equivalence for arbitrary $r$}
+
+Let a \emph{type} specify positive integer color sizes $q_1, \dots, q_L$ summing to $\area(D) = \sum_{(i,j)\in G_r} h_i w_j$, with $q_l \le \min(H_r, W_r)$ for every $l$. For a color of size $q$, define its \emph{rank-ticket margins}
+\begin{equation}\label{eq:ticket-margins}
+  r_i(q) = \bigl|(H_{i-1}, H_i] \cap [1,q]\bigr| = \max\bigl(0, \min(h_i, q - H_{i-1})\bigr),
+  \qquad
+  c_j(q) = \max\bigl(0, \min(w_j, q - W_{j-1})\bigr).
+\end{equation}
+Thus $\sum_{i=1}^r r_i(q) = \sum_{j=1}^r c_j(q) = q$. A \emph{ticket table} for color~$l$ is a nonnegative real table $t^{(l)} = (t^{(l)}_{ij})_{(i,j)\in G_r}$ with row sums $r_i(q_l)$ and column sums $c_j(q_l)$. Write $T = \sum_{l=1}^L t^{(l)}$ for the aggregate ticket table.
+
+\begin{proposition}[Rank-ticket equivalence]\label{prop:ticket-equiv}
+Let $D$ be a Ferrers diagram with $r$ distinct positive row lengths and let $(q_1,\dots,q_L)$ be a partition of $\area(D)$ with $q_l \le \min(H_r, W_r)$.
+\begin{enumerate}
+  \item $D$ admits an integral proper coloring of type $(q_1,\dots,q_L)$ if and only if there exist integral ticket tables $t^{(1)},\dots,t^{(L)}$ whose aggregate $T = \sum_{l=1}^L t^{(l)}$ satisfies the ideal inequalities
+  \begin{equation}\label{eq:ideal-ineq}
+    T(J) \coloneqq \sum_{(i,j)\in J} T_{ij} \ge \area(J) \coloneqq \sum_{(i,j)\in J} h_i w_j \qquad \text{for every northwest ideal } J \subseteq G_r.
+  \end{equation}
+  \item $D$ admits a fractional proper coloring of type $(q_1,\dots,q_L)$ (a nonnegative assignment to cell-color pairs with cell sums~$1$, color totals $q_l$, and row and column loads at most~$1$ per color) if and only if there exist real ticket tables $t^{(1)},\dots,t^{(L)}$ satisfying \eqref{eq:ideal-ineq}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Necessity (integral and fractional).} Given an integral proper coloring, fix a color~$l$ of size~$q_l$. Sort its $q_l$ occupied rows in increasing order and independently sort its $q_l$ occupied columns in increasing order. Replace each occurrence $(u,v)$ of color~$l$ by its pair of ranks $(a,b) \in \{1,\dots,q_l\}^2$ within these two sorted lists. Since $a \le u$ and $b \le v$, the rank cell $(a,b)$ moves weakly northwest, hence still lies in $D$ and remains inside every northwest ideal $J$ that contained $(u,v)$. Grouping these $q_l$ rank cells by row and column groups yields an integral ticket table $t^{(l)}$ with margins \eqref{eq:ticket-margins}, and summing over all colors gives \eqref{eq:ideal-ineq}. For a fractional proper coloring, each color's fractional matching of integer total $q_l$ is a convex combination of $q_l$-edge matchings by integrality of bipartite flow of fixed value; ranking each matching and averaging produces real ticket tables satisfying \eqref{eq:ideal-ineq}.
+
+\emph{Sufficiency (integral).} Suppose integral ticket tables $t^{(1)},\dots,t^{(L)}$ satisfy \eqref{eq:ideal-ineq}. Form a bipartite transport network from source blocks $(i,j) \in G_r$ (supply $T_{ij}$) to destination blocks $(i',j') \in G_r$ (demand $h_{i'} w_{j'}$), with an arc $(i,j) \to (i',j')$ whenever $i \le i'$ and $j \le j'$. For any subset $S \subseteq G_r$ of destination blocks, its neighbor set of sources is the northwest ideal $J = \{(i,j) : \exists (i',j') \in S,\; i \le i',\; j \le j'\}$, whose supply satisfies $T(J) \ge \area(J) \ge \area(S)$ by \eqref{eq:ideal-ineq}. Since $T(G_r) = \area(G_r)$, integral bipartite flow delivers all pooled tickets weakly southeast to the destination blocks. Unpooling each source assigns each labeled ticket to a destination block $(i',j')$ weakly southeast of its origin $(i,j)$. Therefore, for every color~$l$, the total number of entries of color~$l$ routed into the first $i$ row groups is at most $\sum_{a=1}^i r_a(q_l) \le H_i$, and similarly the count in the first $j$ column groups is at most $W_j$.
+
+We convert these group-prefix bounds into a proper coloring in two stages. First, within each row group~$i$, build a bipartite multigraph between destination column groups~$j$ (with $(i,j)\in G_r$) and colors~$l$, with one edge per ticket of color~$l$ routed to block $(i,j)$. Split each column-group vertex~$j$ into $w_j$ clones of degree $h_i$, and split each color vertex~$l$ of degree $m$ into $\lfloor m/h_i \rfloor$ clones of degree $h_i$ plus one residual clone if $h_i \nmid m$. A proper $h_i$-edge-coloring (K\H{o}nig's theorem) assigns each ticket to one of the $h_i$ physical rows of group~$i$ so that each physical row receives $w_j$ tickets in column group~$j$ and the multiplicities of each color across rows in group~$i$ differ by at most~$1$. Next, within each column group~$j$, form a bipartite multigraph between physical rows (each of degree $w_j$) and split color clones, and properly $w_j$-edge-color it to assign physical columns. This places one provisional entry in every cell of $D$, preserves row multisets, and balances each color within every row group and every column group. Because each color has count at most $H_i$ through row group~$i$ and is balanced inside every row group, every individual prefix of $t$ physical rows contains at most $t$ occurrences of color~$l$ (if the group count in a group of size $d$ is at most $d$, each row adds at most~$1$ and the left endpoint suffices; if it is at least $d$, each row adds at least~$1$ and the right endpoint suffices). The same prefix bound holds for every prefix of $s$ physical columns.
+
+Second, straighten the provisional entries in two passes. Form the bipartite multigraph between physical columns and colors, with one edge for each provisional entry in row~$t$. Order preferences strictly so each column prefers entries from \emph{deeper} provisional rows (larger~$t$) and each color prefers entries from \emph{earlier} provisional rows (smaller~$t$). Remove a Gale--Shapley stable matching in each round $1, 2, \dots, H_r$ and place its edges in that physical row (stability for parallel edges follows by deferred acceptance on individual proposals). An occurrence in row~$t$ of a height-$h$ column has at most $h - t$ strictly preferred competitors at its column and at most $t - 1$ at its color (by the prefix bound on rows $1,\dots,t-1$). In every round before it is matched, stability forces one of its endpoints to match with a strictly preferred competitor, reducing the total number of preferred competitors by at least~$1$. Hence it is matched by round $(h - t) + (t - 1) + 1 = h$. Every column fills all $h$ of its rows, every row becomes proper, and column multisets are preserved. Applying the transposed pass preserves the proper row multisets and makes every column proper.
+
+\emph{Sufficiency (fractional).} Given rational ticket tables satisfying \eqref{eq:ideal-ineq}, let $N \ge 1$ be a common denominator of all entries. Dilate $D$ to the board $N D$ (scaling each $h_i, w_j$ by $N$), repeat each color $N$ times at size $N q_l$, and scale each ticket table by $N$ to obtain an integral family on $N D$ satisfying \eqref{eq:ideal-ineq} (since areas scale by $N^2$). Applying the integral sufficiency construction yields a proper coloring of $N D$; merging the $N$ copies of each color, pooling each $N \times N$ dilated cell, and dividing by $N^2$ produces a fractional proper coloring of $D$ of type $(q_1,\dots,q_L)$. Because the set of feasible real ticket-table tuples is a rational polytope, arbitrary real ticket tables follow by rational approximation and compactness.
+\end{proof}
+
+\subsection{Northwest free coordinates and the common-quota criterion}
+
+Fix $r \ge 2$ and define the $m = \binom{r-1}{2}$ \emph{northwest free coordinates}
+\[
+  K = \{(i,j) \in \Z^2 : i \ge 1,\; j \ge 1,\; i + j < r\}.
+\]
+For $r = 4$, $|K| = 3$; for $r = 5$, $|K| = 6$ (the shaded blocks in Figure~\ref{fig:staircase}(a)). For any table $t = (t_{ij})_{(i,j)\in G_r}$ with row sums $r_i$ and column sums $c_j$, write $P_{ij}(t) = \sum_{a \le i,\; b \le j} t_{ab}$ for its northwest prefix sum and let
+\[
+  x(t) = \bigl(P_{ij}(t)\bigr)_{(i,j)\in K} \in \R^K
+\]
+be its free prefix vector. Knowing the margins $(r_i, c_j)$ and the free prefix vector $x(t) \in \R^K$ uniquely determines every entry of $t$ on $G_r$: the corner entries $t_{1,r} = c_r$ and $t_{r,1} = r_r$ are fixed, and successively peeling row and column equations from the southeast diagonal inward recovers every entry $t_{ij}$ as an exact integer affine combination of $(r_i, c_j)$ and $x(t)$.
+
+For a color~$l$ of size $q_l$, let
+\[
+  P_l = \bigl\{x(t) \in \R^K : t \ge 0 \text{ on } G_r \text{ with margins } r_i(q_l),\, c_j(q_l)\bigr\}
+\]
+denote the compact convex polytope of valid free prefix vectors for color~$l$. Let $R_i$ and $C_j$ ($1 \le i,j < r$) denote the aggregate excess row and column prefix budgets between the ticket margins and the physical board:
+\[
+  R_i = \sum_{l=1}^L \sum_{a=1}^i r_a(q_l) - \sum_{a=1}^i h_a W_{r+1-a},
+  \qquad
+  C_j = \sum_{l=1}^L \sum_{b=1}^j c_b(q_l) - \sum_{b=1}^j w_b H_{r+1-b}.
+\]
+Both $R_i$ and $C_j$ are nonnegative whenever $(q_1,\dots,q_L)$ is dominated by $q(D)$ (being special cases of \eqref{eq:ideal-ineq} for full-width row ideals and full-height column ideals). Moving one unit of ticket mass downward across row boundary $i \to i + 1$ inside column $j \in \{1,\dots,r-i\}$ decreases $P_{i,k}$ by~$1$ for every $k \in \{j,\dots,r-1-i\}$ (and leaves all other coordinates in $K$ unchanged); let $D_i \subset \R^K$ be the simplex given by the convex hull of these $r - i$ shift vectors $-\sum_{k=j}^{r-1-i} e_{ik}$ ($1 \le j \le r - i$, where $j = r - i$ gives the zero vector). Similarly, let $E_j \subset \R^K$ be the transposed simplex of rightward unit shifts across column boundary $j \to j + 1$.
+
+\begin{theorem}[Common-quota criterion for $r$ distinct row lengths]\label{thm:common-quota}
+Let $D$ be a Ferrers diagram with $r$ distinct positive row lengths, block-area table $B_{ij} = h_i w_j$ on $G_r$, and color sizes $(q_1,\dots,q_L)$ summing to $\area(D)$ with $R_i, C_j \ge 0$ for all $1 \le i,j < r$.
+\begin{enumerate}
+  \item A fractional proper coloring of type $(q_1,\dots,q_L)$ exists if and only if
+  \begin{equation}\label{eq:minkowski}
+    x(B) \in \sum_{l=1}^L P_l + \sum_{i=1}^{r-1} R_i D_i + \sum_{j=1}^{r-1} C_j E_j.
+  \end{equation}
+  \item Equivalently, a fractional proper coloring exists if and only if every linear price vector $\alpha \in \R^K$ satisfies the scalar price inequality
+  \begin{equation}\label{eq:price-ineq}
+    \langle \alpha, x(B) \rangle \le \sum_{l=1}^L \max_{y \in P_l} \langle \alpha, y \rangle
+      + \sum_{i=1}^{r-1} R_i \max_{y \in D_i} \langle \alpha, y \rangle
+      + \sum_{j=1}^{r-1} C_j \max_{y \in E_j} \langle \alpha, y \rangle.
+  \end{equation}
+  \item An integral proper coloring exists if and only if $x(B)$ admits an integral representation in \eqref{eq:minkowski}: $x(B) = \sum_{l=1}^L y^{(l)} + \sum_{i=1}^{r-1} z^{(i)} + \sum_{j=1}^{r-1} u^{(j)}$ with $y^{(l)} \in P_l \cap \Z^K$, $z^{(i)} \in R_i D_i \cap \Z^K$, and $u^{(j)} \in C_j E_j \cap \Z^K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{prop:ticket-equiv}, a fractional (respectively, integral) proper coloring exists if and only if there exist real (respectively, integral) ticket tables $t^{(1)},\dots,t^{(L)}$ whose sum $T$ routes weakly southeast to $B$. Decomposing a southeast routing into downward steps across row boundaries $i \to i + 1$ (total flow $R_i$ across boundary $i$) and rightward steps across column boundaries $j \to j + 1$ (total flow $C_j$ across boundary $j$) changes the free prefix vector $x(T)$ by an element of $\sum_i R_i D_i + \sum_j C_j E_j$, reaching $x(B)$ if and only if \eqref{eq:minkowski} holds (and integrally for part~(3)). Part~(2) follows from the separating hyperplane theorem because every summand in \eqref{eq:minkowski} is a compact convex polytope in $\R^K$.
+\end{proof}
+
+\begin{remark}[Dominant profile and closure on $\R_{\ge 0}^{2r}$]\label{rem:dominant}
+Let $v = (h_1,\dots,h_r, w_1,\dots,w_r) \in \R_{\ge 0}^{2r}$, and define the continuous matching-cut lower envelope
+\[
+  F_v(k) = \min_{0 \le i,j \le r,\; i+j \le r} \left( (H_i + W_j)\, k + \sum_{\substack{a > i,\; b > j \\ a + b \le r + 1}} h_a w_b \right)
+  \qquad \bigl(0 \le k \le \max(H_r, W_r)\bigr).
+\]
+On each maximal linearity interval of $F_v$ of length $d$ and positive slope $q = F_v'(k)$, integrating the per-color optimum $\max_{y \in P(r(q), c(q))} \langle \alpha, y \rangle$ against $d$ and adding the boundary shift terms yields the continuous dominant-profile right-hand side $R_\alpha(v)$ of \eqref{eq:price-ineq}. For any integral diagram $D$ with group vector $v \in \Z_{>0}^{2r}$, $F_v(k)$ agrees with $h_D(k)$ at every integer $k$, and replacing the dominant type $q(D)$ by any dominated type $\mu$ weakly increases the concave right-hand side of \eqref{eq:price-ineq}. Therefore, proving $R_\alpha(v) \ge L_\alpha(v) \coloneqq \langle \alpha, x(B(v)) \rangle$ for all $v \in \R_{\ge 0}^{2r}$ and all extreme price vectors $\alpha$ proves fractional feasibility for every Ferrers diagram of at most $r$ distinct row lengths and every admissible type.
+\end{remark}
+
+\section{Coarsened optimal-matching normal fan}\label{sec:fan}
+
+In \eqref{eq:price-ineq}, the right-hand side is the support function of a finite Minkowski sum of polytopes, hence piecewise linear in $\alpha \in \R^K$. Consequently, \eqref{eq:price-ineq} holds for all $\alpha \in \R^K$ if and only if it holds on the $1$-dimensional rays of any common refinement of the normal fans of all summand polytopes that can ever occur across all shapes $v$ and color sizes $q$.
+
+\subsection{Collapse from $6{,}046$ cycle directions to $136$ matching-fan rays}
+
+For a color of size $q$, each row group~$i$ has $r_i(q) = 0$ if $q \le H_{i-1}$, $0 < r_i(q) < h_i$ if $H_{i-1} < q < H_i$, and $r_i(q) = h_i$ if $q \ge H_i$, and similarly for column groups $c_j(q)$. Regardless of the numerical values of the positive margins, the normal fan of the transportation polytope $P(r(q), c(q))$ coarsens a single combinatorial fan determined solely by the pair $(I, J)$ of row and column groups with positive margins (together with which staircase blocks remain reachable): specifically, the normal fan of the bipartite matching/transportation polytope $Q_{IJ}$ supported on $(I \times J) \cap G_r$.
+
+\begin{proposition}[Coarsened normal-fan rays for $r = 4$ and $r = 5$]\label{prop:fan}
+\begin{enumerate}
+  \item For $r = 4$ ($|K| = 3$), the common refinement of the normal fans of all nontrivial matching polytopes $Q_{IJ}$ and shift simplices $D_i, E_j$ has exactly $12$ directed extreme rays ($8$ transpose classes), all with entries in $\{-1, 0, 1\}$.
+  \item For $r = 5$ ($|K| = 6$), there are $43$ distinct nontrivial matching polytopes $Q_{IJ}$ (along with $D_1,\dots,D_4$ and $E_1,\dots,E_4$). The common refinement of their normal fans has exactly $136$ directed extreme rays in $82$ transpose classes, every primitive integer ray having entries in $\{-2, -1, 0, 1, 2\}$.
+\end{enumerate}
+\end{proposition}
+
+By comparison, the full hyperplane arrangement generated by all simple cycles of the $15$-block staircase $G_5$ has $6{,}046$ extreme rays; coarsening to the actual optimal-matching chambers of the $43$ polytopes $Q_{IJ}$ reduces the number of required price tests by more than $44\times$, to $136$ directed rays ($82$ classes up to board transposition $(h,w) \leftrightarrow (w,h)$). Both ray lists are generated deterministically by \texttt{staircase\_prices.py} and \texttt{staircase\_subdivisions.py}.
+
+\subsection{Closed-form analytic directions and an independent proof of $r = 4$}
+
+Rewriting $\langle \alpha, x(t) \rangle = \sum_{(a,b)\in G_r} c_{ab}(\alpha)\, t_{ab}$ in block-weight coordinates exposes three elementary families of price vectors whose inequality \eqref{eq:price-ineq} holds immediately by pairing blocks directly against K\H{o}nig vertex covers of the board:
+\begin{enumerate}
+  \item \emph{Single-rectangle cuts:} $\alpha = \pm e_{ij}$ isolating one northwest rectangle $[1,i]\times[1,j]$ or its complement.
+  \item \emph{Nested band differences:} $\alpha = e_{i_1,j_1} - e_{i_2,j_2}$ ($i_1 \ge i_2$, $j_1 \ge j_2$), isolating an L-shaped band controlled by prefix rows and columns.
+  \item \emph{Disjoint block sums and outer frames:} price vectors whose positive block weights partition into vertex-disjoint rectangular blocks or an outer L-frame whose matching optima are additive across blocks.
+\end{enumerate}
+
+For $r = 4$, these three closed-form families cover \textbf{all $12$ directed rays} ($8/8$ transpose classes), giving a short, computer-free proof of fractional feasibility (and, together with two-by-two integral lifting or Theorem~\ref{thm:sharp}, of the full unrestricted four-length Latin Tableau Conjecture). For $r = 5$, the elementary band/block rules directly settle $35$ of the $136$ directed rays (and outer-frame plus L-family refinements raise the analytic count to $49$ directed rays, leaving $87$ rays in $52$ transpose classes, including genuinely coupled binary directions such as $(0,-1,1,-1,1,1)$). To make the five-length proof completely uniform and independent of case-by-case analytic lemmas, our Section~\ref{sec:polarized} certificate archive proves \textbf{all $136$ directed rays ($82$ transpose classes) directly from scratch}.
+
+\section{Polarized vertex-cover cones, cumulative sharing, and price transfers}\label{sec:polarized}
+
+Fix a five-length price vector $\alpha \in \Z^6$ indexed by $K = \{(1,1),(1,2),(1,3),(2,1),(2,2),(3,1)\}$, and let $v = (h_1,\dots,h_5, w_1,\dots,w_5) \in \R_{\ge 0}^{10}$. We establish $R_\alpha(v) \ge L_\alpha(v)$ across the entire nonnegative orthant $\R_{\ge 0}^{10}$.
+
+\subsection{Matching-duality budgets and the area functional $A_v(q)$}
+
+For fixed $\alpha$, the per-color optimization $\max_{y \in P(r(q), c(q))} \langle \alpha, y \rangle$ is a maximum-weight bipartite matching problem on $G_5$ with block weights $c_{ab}(\alpha)$ and capacities $r_i(q), c_j(q)$. By K\H{o}nig--Egerv\'ary bipartite matching duality, this maximum equals the minimum weighted vertex cover over the finite list of minimal integer potentials $(\pi,\sigma) \in \Z^5 \times \Z^5$ satisfying $\pi_i + \sigma_j \ge c_{ab}(\alpha)$ on all $(i,j) \in G_5$:
+\[
+  \Phi_\alpha(v; q) = \min_{(\pi,\sigma)} \left( \sum_{i=1}^5 \pi_i\, r_i(q) + \sum_{j=1}^5 \sigma_j\, c_j(q) \right).
+\]
+Expressing $\Phi_\alpha(v;q)$ in terms of the piecewise-linear cut budgets $k_p(v) = \Psi_{p-1}(v) - \Psi_p(v) \ge 0$ (where $\Psi_0(v) \ge \Psi_1(v) \ge \dots \ge \Psi_M(v) = 0$ is the sorted sequence of active prefix-cut capacities) writes the integrated dominant-profile area bound as a linear combination of clipped area functionals
+\begin{equation}\label{eq:area-func}
+  A_v(q) = g q + \sum_{p=g+1}^M \min\bigl(q, k_p(v)\bigr),
+\end{equation}
+where $g \ge 0$ counts uncapped unit prefixes. Partitioning $\R_{\ge 0}^{10}$ by the linear hyperplanes where cut budgets or potential ranks coincide yields a finite fan of \emph{capacity chambers}---polyhedral cones $C = \operatorname{cone}(s_1,\dots,s_d) \subseteq \R_{\ge 0}^{10}$ on each of which every budget $k_p(v)$ is a single linear form in $v$.
+
+\subsection{Polarized vertex-cover cones, cumulative sharing, and price transfers}
+
+On a capacity chamber $C = \operatorname{cone}(s_1,\dots,s_d)$, both $L_\alpha(v)$ and the piecewise-quadratic matching lower bound are homogeneous of degree~$2$ in $v$. Three exact mechanisms certify $R_\alpha(v) \ge L_\alpha(v)$ uniformly over all real points $v \in C$:
+
+\begin{proposition}[Polarized vertex-cover cone criterion]\label{prop:polarized}
+Let $C = \operatorname{cone}(s_1,\dots,s_d) \subseteq \R_{\ge 0}^{10}$ be a capacity chamber (or wall-split subchamber). Suppose each generator $s_a$ is assigned a valid prefix-cover selection whose randomized independent pairing across any nonnegative combination $v = \sum_{a=1}^d \lambda_a s_a \in C$ yields a bilinear lower bound $R_\alpha(v) - L_\alpha(v) \ge B(v, v)$ without rounding. If
+\begin{equation}\label{eq:copos}
+  B(s_a, s_a) \ge 0 \quad (1 \le a \le d)
+  \qquad\text{and}\qquad
+  B(s_a, s_b) + B(s_b, s_a) \ge 0 \quad (1 \le a < b \le d),
+\end{equation}
+then $R_\alpha(v) \ge L_\alpha(v)$ for every $v \in C$.
+\end{proposition}
+
+\begin{proof}
+For any $v = \sum_{a=1}^d \lambda_a s_a$ with $\lambda_a \ge 0$, expanding the bilinear form gives
+\[
+  R_\alpha(v) - L_\alpha(v) \ge B(v,v) = \sum_{a=1}^d \lambda_a^2 B(s_a, s_a) + \sum_{1 \le a < b \le d} \lambda_a \lambda_b \bigl(B(s_a, s_b) + B(s_b, s_a)\bigr) \ge 0. \qedhere
+\]
+\end{proof}
+
+Notice that \eqref{eq:copos} verifies copositivity on $C$ directly in exact integer or rational arithmetic on the generator pairs $(s_a, s_b)$, requiring no semidefinite programming or floating-point rounding. On $10{,}492$ of the $11{,}227$ certified leaves across all $82$ classes, integer prefix covers on the rays already satisfy \eqref{eq:copos}. On the remaining leaves, we apply two exact refinements whose core algebraic lemmas are formally proved in Lean~4.33.1 (\texttt{FerrersPolarizedSupport.lean}).
+
+\begin{proposition}[Cumulative level-budget sharing]\label{prop:cumulative}
+Let $q \ge 0$ and let $(a_1,\dots,a_m, a_{m+1},\dots,a_M)$ and $(k_1,\dots,k_m, k_{m+1},\dots,k_M)$ be nonnegative real lists such that $k_i \le q$ for $i \le m$, $k_i \ge q$ for $i > m$, and $\sum_{i=1}^m a_i \le \sum_{i=1}^m k_i$. Then
+\begin{equation}\label{eq:cum-clip}
+  \sum_{i=1}^M \min(q, a_i) \le \sum_{i=1}^M \min(q, k_i).
+\end{equation}
+More generally, if rational level allocations $(a^s_{pi}, b^t_{pj})$ satisfy the cumulative prefix inequalities against the sorted matching budgets on a chamber $C$, then their polarized bilinear lower bound $B(v,v)$ remains valid on $C$, so \eqref{eq:copos} still certifies $R_\alpha(v) \ge L_\alpha(v)$ on all of $C$.
+\end{proposition}
+
+\begin{proof}
+Splitting the sum at $m$, each term satisfies $\min(q, a_i) \le a_i$ for $i \le m$ and $\min(q, a_i) \le q$ for $i > m$, whereas $\min(q, k_i) = k_i$ for $i \le m$ and $\min(q, k_i) = q$ for $i > m$. Thus
+\[
+  \sum_{i=1}^M \min(q, a_i)
+  \le \sum_{i=1}^m a_i + (M - m) q
+  \le \sum_{i=1}^m k_i + (M - m) q
+  = \sum_{i=1}^M \min(q, k_i).
+\]
+This exact step (and its polarized row-column aggregation) is formalized in \texttt{Ferrers\allowbreak Polarized\allowbreak Support.lean} as \texttt{cumulative\_clip} and \texttt{polarized\_le}; clearing denominators passes from $\N$ to $\Q_{\ge 0}$ and hence by continuity to $\R_{\ge 0}$.
+\end{proof}
+
+\begin{proposition}[Acyclic matching-price transfer]\label{prop:transfer}
+Suppose $\alpha$ is a target price vector and $\alpha_1,\dots,\alpha_T$ are price vectors occurring strictly earlier in a fixed acyclic dependency order, with nonnegative rational weights $\gamma_1,\dots,\gamma_T \ge 0$ and constant slack $c \ge 0$. Suppose that on a chamber $C$, exact nonnegative chamber duals $(a_{pt}, b_{pt}, s_{pt})$ certify the pointwise clipped-budget transfer
+\begin{equation}\label{eq:price-transfer}
+  A_\alpha(q) \ge c q + \sum_{t=1}^T \gamma_t A_{\alpha_t}(q) \qquad \text{for all } q \ge 0,
+\end{equation}
+and the quadratic deficit $c \cdot \text{area slack}(v) + \sum_{t=1}^T \gamma_t L_{\alpha_t}(v) - L_\alpha(v)$ is certified nonnegative on $C$ by \eqref{eq:copos}. Then $R_\alpha(v) \ge L_\alpha(v)$ holds throughout $C$.
+\end{proposition}
+
+\begin{proof}
+Since $R_{\alpha_t}(v) \ge L_{\alpha_t}(v)$ holds for each earlier price $\alpha_t$, weighting by $\gamma_t \ge 0$ and invoking \eqref{eq:price-transfer} (formally verified over $\N$ in \texttt{FerrersPolarizedSupport.lean} as \texttt{price\_transfer}) yields $R_\alpha(v) \ge L_\alpha(v)$ on $C$.
+\end{proof}
+
+\subsection{Complete five-length certificate archive and normalized volume audit}
+
+\begin{theorem}[Unrestricted five-length real feasibility]\label{thm:real-5}
+For every nonnegative real vector $v = (h_1,\dots,h_5, w_1,\dots,w_5) \in \R_{\ge 0}^{10}$ and every one of the $136$ directed matching-fan price rays $\alpha \in \Z^6$ ($82$ transpose classes), the continuous dominant-profile price inequality $R_\alpha(v) \ge L_\alpha(v)$ holds. Consequently, every five-length Ferrers diagram admits a fractional proper coloring of every admissible type.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the exact rational certificate archive \texttt{five-polarized-\allowbreak certificates.json.gz} (SHA-256 prefix \texttt{8a961feb9968556d}, full digest in Section~\ref{sec:verif}) and independent normalized-volume audit proving Theorem~\ref{thm:real-5}.}
+\label{tab:polarized}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Certificate / audit quantity & Exact verified value \\
+\midrule
+Directed matching-fan price rays (transpose classes) & $136$ ($82$ classes) \\
+Classes certified by direct area covers (directions) & $76$ ($127$ directions) \\
+Classes certified by acyclic price transfers (directions) & $6$ ($9$ directions) \\
+\quad Transfer leaves using $2$ positive sources / $4$ positive sources & $234$ / $2$ \\
+Base capacity chambers across all $82$ classes & $10{,}299$ \\
+Total certified leaf cones & $11{,}227$ \\
+\quad Integer prefix-cover leaves (Proposition~\ref{prop:polarized}) & $10{,}492$ \\
+\quad Cumulative rational-probability leaves (Proposition~\ref{prop:cumulative}) & $499$ \\
+\quad Acyclic matching-price transfer leaves (Proposition~\ref{prop:transfer}) & $236$ \\
+Exact quadratic ray-pair checks ($B(s_a,s_a)\ge 0$, $B(s_a,s_b)+B(s_b,s_a)\ge 0$) & $1{,}512{,}439$ \\
+Triangulated simplices in independent normalized-volume audit (all $82$ classes) & $130{,}435$ \\
+Wall-split volume-conservation equalities verified (all $82$ classes) & $852$ \\
+Normalized total volume of every single one of the $82$ classes & $1$ (exact rational) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof and audit of Theorem~\ref{thm:real-5}]
+The compressed archive \texttt{five-polarized-certificates.json.gz} stores, for every one of the $82$ transpose classes of price rays, the chamber decompositions, wall splits, and exact integer/rational leaf witnesses (integer prefix covers, cumulative rational probabilities, or acyclic price transfers). Two independent exact Python verifiers audit the entire archive in arbitrary-precision integer and rational arithmetic:
+\begin{enumerate}
+  \item \texttt{five\_polarized\_prices.py check} regenerates all $10{,}299$ capacity chambers from scratch directly from the matching-duality definitions, verifies every wall split, checks all $1{,}512{,}439$ exact diagonal and symmetrized off-diagonal quadratic entries across all $11{,}227$ leaves, and confirms acyclicity of the price-transfer dependency graph across the $6$ transfer classes ($236$ leaves: $234$ using $2$ positive sources and $2$ using $4$). All $82$ transpose classes ($136$ directed price rays) pass with $0$ open directions.
+  \item \texttt{five\_cone\_volume.py} (invoked with \texttt{-{-}all-prices -{-}certificate}) performs an independent geometric completeness audit over $\R_{\ge 0}^{10}$: intersecting each cone with the standard $9$-simplex $\Delta_9 = \{v \in \R_{\ge 0}^{10} : \sum_{i=1}^{10} v_i = 1\}$, it triangulates all chambers into $130{,}435$ exact rational simplices, computes every simplex's exact normalized determinant volume, checks all $852$ wall-split volume-conservation identities, and verifies that the disjoint-interior chambers cover $\Delta_9$ with total normalized volume \textbf{exactly $1$} for every one of the $82$ classes.
+\end{enumerate}
+Table~\ref{tab:polarized} records the exact audit counts. Together with Proposition~\ref{prop:fan}, Theorem~\ref{thm:common-quota}, and Remark~\ref{rem:dominant}, this establishes fractional feasibility for every Ferrers diagram with at most five distinct positive row lengths.
+\end{proof}
+
+\section{Exact integral lifting on $G_5$ and the sharpness threshold $r \le 5$}\label{sec:lift}
+
+Theorem~\ref{thm:real-5} gives a real decomposition in \eqref{eq:minkowski} for every five-length Ferrers diagram $D$ and admissible type $(q_1,\dots,q_L)$. To complete Theorem~\ref{thm:main}, we lift this real representation to an integral one (Theorem~\ref{thm:common-quota}(3)) and establish the exact $r \le 5$ boundary of Theorem~\ref{thm:sharp}.
+
+\subsection{Representing boundary transfers as auxiliary transportation tables}
+
+At any row boundary $i \in \{1,\dots,r-1\}$, set $s = r - i$ and form an auxiliary transportation table on rows $\{i, i+1\}$ and columns $\{1,\dots,s\}$ with column margins all equal to~$1$ and row margins $(s - 1, 1)$. In the reference table $U^0$, the unique unit in row $i + 1$ occupies column~$s$. Moving that unit to column $j \in \{1,\dots,s\}$ shifts the free prefix vector $x$ by $-\sum_{k=j}^{s-1} e_{ik}$, which is precisely the vertex of the shift simplex $D_i$ corresponding to a downward move in column~$j$. Scaling these margins by the nonnegative integer boundary budget $R_i$ realizes the full polytope $R_i D_i$ as a translated transportation polytope on $G_r$, with the second-row entries recording the move counts both fractionally and integrally. Horizontal column-boundary transfers $C_j E_j$ have the transposed realization, and all other row/column margins of each auxiliary layer are zero.
+
+Appending these $2(r - 1)$ auxiliary transfer layers alongside the $L$ color ticket layers produces a single finite stack of nonnegative real tables on $G_r$ with prescribed integer row and column margins per layer and a prescribed integer aggregate free prefix vector ($x(B)$ plus the scaled reference-table prefixes). Because the aggregate margins and free prefix coordinates uniquely determine every entry of the aggregate table $S$ on $G_r$, $S$ is an integral nonnegative table on $G_r$. An integral stack with the same layer margins and aggregate $S$ immediately recovers an integral representation in Theorem~\ref{thm:common-quota}(3).
+
+For $r = 5$, the two corner blocks $(1,5)$ and $(5,1)$ of $G_5$ have degree~$1$: in every layer $l$, their entries are forced integers ($t^{(l)}_{1,5} = c_5^{(l)}$ and $t^{(l)}_{5,1} = r_5^{(l)}$). Deleting $(1,5)$ and $(5,1)$ and subtracting those integers from the margins of row~$1$ and column~$1$ reduces lifting on $G_5$ to the $13$-edge connected bipartite core
+\[
+  G'_5 = \bigl(\{r_1,r_2,r_3,r_4\} \sqcup \{c_1,c_2,c_3,c_4\},\; E'_5\bigr),
+  \qquad E'_5 = \{(r_i, c_j) : 1 \le i,j \le 4,\; i + j \le 6\}
+\]
+(Figure~\ref{fig:staircase}(b)), whose zero-margin cycle space has dimension $13 - 8 + 1 = 6$, and on which projection to the $6$ free prefix coordinates $K = \{11, 12, 13, 21, 22, 31\}$ is a unimodular isomorphism onto $\Z^6$.
+
+\subsection{Modular fundamental-cycle enumeration on $G'_5$}
+
+\begin{lemma}[Finite cycle-basis reduction on $G'_5$]\label{lem:lift-G5}
+Every finite stack of nonnegative real tables on $G'_5$ with integer layer margins and integer aggregate edge totals admits a nonnegative integral stack with the same layer margins and aggregate edge totals.
+\end{lemma}
+
+\begin{proof}
+Consider the bounded polytope of all nonnegative real stacks on $G'_5$ sharing the given integer layer margins and integer aggregate $S \in \Z_{\ge 0}^{13}$. Choose a vertex of this polytope and discard the integer part $\lfloor x^{(l)}_e \rfloor$ of every entry in every layer. The remaining residual stack has all entries in $[0,1)$, integral layer margins, and integral aggregate. Discard any identically zero layer.
+
+For each surviving nonzero layer, let $H \subseteq E'_5$ be its support (the edges with entry strictly in $(0,1)$). No edge of $H$ can be a bridge of $H$: deleting a bridge splits a component into two sides, and summing row margins minus column margins on one side would force the bridge entry to be an integer. Hence every edge of $H$ lies in a cycle. Choose the canonical spanning forest of $H$ greedily in row-major edge order; each non-forest edge $e \in H$ determines a unique fundamental simple cycle $C_e$ in $H$, whose alternating $\pm 1$ circulation vector has zero margins and entry $\pm 1$ on its distinguished edge $e$. These fundamental cycles form a basis of the zero-margin space supported on $H$.
+
+Across all surviving nonzero layers, the union of all their canonical fundamental cycles must be linearly independent in the $6$-dimensional cycle space of $G'_5$: any nontrivial linear dependence among the combined cycle vectors yields a simultaneous perturbation of the layers (touching only strictly fractional entries, since every cycle lies inside its layer's support $H$) that preserves all layer margins and leaves the aggregate unchanged in both directions $\pm \varepsilon$, contradicting extremity of the vertex. Consequently, the total number $k$ of distinct cycle vectors across all surviving layers satisfies $k \le 6$, and no cycle vector repeats across layers.
+
+Modulo~$1$, each layer's residual table is a linear combination of its canonical fundamental cycles: subtracting each non-forest edge's distinguished cycle eliminates all non-forest edges, leaving a flow of net degree $0 \pmod 1$ on a forest, which vanishes identically by leaf removal. Every coefficient $\theta_a \in (0,1)$ is strictly nonzero because every distinguished edge carries a strictly fractional entry. Let $V \in \Z^{6 \times k}$ be the matrix whose columns are the free prefix vectors of the $k$ chosen cycles. Because the aggregate residual is integral, $V\theta \in \Z^6$. Let $g$ be the greatest common divisor of all $k \times k$ maximal minors of $V$. For every nonzero $k \times k$ submatrix $M$ of $V$, multiplying by the adjugate matrix gives $(\det M)\theta \in \Z^k$; by B\'ezout's identity,
+\[
+  g\theta \in \Z^k,
+\]
+so every coefficient $\theta_a$ belongs to $\{1/g, 2/g, \dots, (g-1)/g\}$---a finite set completely independent of the input margins!
+
+\begin{table}[htbp]
+\centering
+\caption{Complete modular fundamental-cycle enumeration on $G'_5$ via \texttt{five\_integer\_lift.cpp}. For each rank $k$, the index column lists counts of independent $k$-cycle sets at lattice indices $g = 1, 2, \dots, 8$ (trailing zeros omitted). Partitioning the $51{,}280$ nonzero modular cycle points into canonical bridgeless layer supports yields all $75{,}938$ fractional residual vertices across $109$ distinct layer-margin types.}
+\label{tab:lift}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+$k$ & Independent $k$-cycle sets by index $g = 1,\dots,8$ & Modular points & Residual lifts \\
+\midrule
+$1$ & $39$ & $0$ & $0$ \\
+$2$ & $741$ & $0$ & $0$ \\
+$3$ & $8{,}981,\; 46$ & $46$ & $78$ \\
+$4$ & $75{,}186,\; 1{,}944,\; 35$ & $540$ & $3{,}184$ \\
+$5$ & $423{,}832,\; 35{,}550,\; 1{,}886,\; 336,\; 8$ & $5{,}538$ & $27{,}520$ \\
+$6$ & $1{,}282{,}142,\; 289{,}960,\; 33{,}239,\; 12{,}958,\; 1{,}020,\; 697,\; 40,\; 33$ & $45{,}156$ & $45{,}156$ \\
+\midrule
+\textbf{Total} & $\mathbf{2{,}168{,}673}$ independent cycle sets & $\mathbf{51{,}280}$ & $\mathbf{75{,}938}$ ($\mathbf{100\%}$ lifted) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The standalone exact C++ verifier \texttt{five\_integer\_lift.cpp} exhausts this finite space with pure integer arithmetic:
+\begin{enumerate}
+  \item Enumerate all $39$ simple cycles of $G'_5$ and all bridgeless edge supports equal to the union of their canonical fundamental cycles.
+  \item For each $1 \le k \le 6$, iterate over all $\binom{39}{k}$ subsets of $k$ cycles, compute all maximal minors by exterior products, skip dependent subsets and unimodular subsets ($g = 1$), and extract all vectors $\theta \in \{1/g,\dots,(g-1)/g\}^k$ satisfying $V\theta \equiv 0 \pmod 1$ ($51{,}280$ modular points total; Table~\ref{tab:lift}).
+  \item Partition each chosen $k$-set of cycles among layers so that each part is the canonical fundamental-cycle basis of an enumerated bridgeless support, reconstruct each layer's unique fractional residual modulo~$1$, and discard any part with a zero entry on its declared support. This produces all $75{,}938$ fractional residual vertices ($78$ with $3$ layers, $3{,}184$ with $4$, $27{,}520$ with $5$, $45{,}156$ with $6$, and $0$ with $1$ or $2$ layers, spanning $109$ distinct layer-margin types).
+  \item For every one of the $75{,}938$ vertices, search and independently verify an explicit nonnegative integral stack on $G'_5$ matching every edge total and the multiset of layer margins.
+\end{enumerate}
+All $75{,}938$ cases succeed with zero failures (the program exits with status~$2$ if any case lacks an integral lift). Restoring the discarded integer parts proves Lemma~\ref{lem:lift-G5}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Theorem~\ref{thm:real-5} (real feasibility in \eqref{eq:minkowski} for all $v \in \R_{\ge 0}^{10}$), the auxiliary transportation-table embedding of boundary transfers, Lemma~\ref{lem:lift-G5} (exact integral lifting on $G'_5$ after restoring the forced integer corners $(1,5)$ and $(5,1)$), and Theorem~\ref{thm:common-quota}(3). Every Ferrers diagram with at most five distinct positive row lengths therefore admits a proper coloring of every admissible integer type.
+\end{proof}
+
+\subsection{Sharpness at $r = 5$: Vlach's six-layer obstruction for $r \ge 6$}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+For $r \le 5$, extend any stack on $G_r$ by zero margins and zero aggregate entries to $G_5$, peel $(1,5)$ and $(5,1)$, and apply Lemma~\ref{lem:lift-G5}.
+
+For any $r \ge 6$, the northwest $3 \times 4$ rectangle $\{(i,j) : 1 \le i \le 3,\; 1 \le j \le 4\}$ lies completely inside $G_r$ because $3 + 4 = 7 \le r + 1$. Set the aggregate to~$1$ on all $12$ cells of this $3 \times 4$ rectangle and~$0$ on all other edges of $G_r$. Define six layers whose nonzero unit margins sit on the following row and column pairs (Vlach's $6 \times 4 \times 3$ non-normal contingency table with modes permuted, cf.\ Bruns, Hemmecke, Ichim, K\"oppe, and S\"oger \cite[p.~3]{BHIKS10}):
+\begin{center}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Layer $j$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+\midrule
+Unit row margins & $\{1,2\}$ & $\{1,2\}$ & $\{1,3\}$ & $\{1,3\}$ & $\{2,3\}$ & $\{2,3\}$ \\
+Unit column margins & $\{1,4\}$ & $\{2,3\}$ & $\{1,2\}$ & $\{3,4\}$ & $\{1,3\}$ & $\{2,4\}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Assigning mass $\tfrac{1}{2}$ to the four cells of each layer's $2 \times 2$ support satisfies every unit layer margin and sums to exactly~$1$ on every cell of the $3 \times 4$ rectangle (each cell appears in exactly two layers).
+
+Suppose for contradiction that an integral stack with the same margins and aggregate exists. Since every cell has aggregate~$1$, each layer $j$ places two $1$'s forming a $2$-cell matching inside its $2 \times 2$ support. Let $x_j \in \{0,1\}$ indicate that the first listed row of layer~$j$ is matched to its first listed column (so $1 - x_j$ indicates the opposite diagonal). Reading the aggregate-$1$ equation at four cells gives:
+\begin{align*}
+  \text{cell } (1,1): &\quad x_1 + x_3 = 1, \\
+  \text{cell } (1,2): &\quad x_2 + (1 - x_3) = 1 \implies x_2 = x_3, \\
+  \text{cell } (2,1): &\quad (1 - x_1) + x_5 = 1 \implies x_5 = x_1, \\
+  \text{cell } (2,3): &\quad x_2 + (1 - x_5) = 1 \implies x_2 = x_5.
+\end{align*}
+Chaining these equalities yields $x_1 = x_5 = x_2 = x_3$, whence $2 x_1 = x_1 + x_3 = 1$, impossible for $x_1 \in \{0,1\}$. Thus universal integral lifting on $G_r$ holds if and only if $r \le 5$.
+\end{proof}
+
+\section{Computational verification, Lean~4 support, and contributions}\label{sec:verif}
+
+Every finite calculation in this paper uses exact integer or arbitrary-precision rational arithmetic with zero floating-point tolerances, and is independently reproducible from the companion GitHub repository (\href{https://github.com/zxcipo753/latin-tableau-five-lengths}{\texttt{zxcipo753/latin-tableau-five-lengths}}):
+\begin{itemize}
+  \item \emph{Normal-fan ray generation (\texttt{staircase\_prices.py}, \texttt{staircase\_subdivisions.py}):} reproduces the $12$ directed price rays ($8$ classes) for $r = 4$ and $136$ directed price rays ($82$ classes) for $r = 5$ directly from the $43$ matching polytopes $Q_{IJ}$.
+  \item \emph{Polarized certificate replay} (\texttt{python3 five\_polarized\_prices.py check} \texttt{five-polarized-\allowbreak certificates.json.gz}): checks the archive (SHA-256 \texttt{8a961feb\allowbreak 9968556d\allowbreak c57d91fb\allowbreak 1c1f5f53\allowbreak 4030bdde\allowbreak 4ed2c8e1\allowbreak 1db4adc2\allowbreak 7bec4790}), regenerates all $10{,}299$ capacity chambers, verifies all $11{,}227$ leaves and $1{,}512{,}439$ quadratic entries, and certifies all $82$ classes ($136$ directed rays, $0$ open).
+  \item \emph{Independent normalized-volume completeness audit} (\texttt{five\_cone\_volume.py} invoked with \texttt{-{-}all-prices} and \texttt{-{-}certificate} on the archive above): triangulates all chambers across all $82$ classes into $130{,}435$ simplices, checks all $852$ wall-split volume-conservation equations, and confirms exact total normalized volume~$1$ on $\Delta_9$ for every class.
+  \item \emph{Exact $13$-edge integral lifting} (\texttt{c++ -O3 -std=c++17 five\_integer\_lift.cpp -o check-lift} followed by \texttt{./check-lift}): exhausts all $2{,}168{,}673$ independent cycle sets across $1 \le k \le 6$, extracts all $51{,}280$ nonzero modular points and $75{,}938$ fractional residual vertices ($109$ layer-margin types), and constructs and independently checks an exact integral lift for every case.
+  \item \emph{Lean~4.33.1 formal support (\texttt{FerrersPolarizedSupport.lean}):} verified directly by \texttt{lean FerrersPolarizedSupport.lean} with Lean~4.33.1 (zero warnings, standard axioms only), formally proving the clipped cumulative-budget inequality (\texttt{cumulative\_clip}), the polarized row-column aggregation lemma (\texttt{polarized\_le}), and the matching-price transfer inequality (\texttt{price\_transfer}) underlying Propositions~\ref{prop:polarized}--\ref{prop:transfer}. The chamber geometry, normalized volume audit, and integral lifting steps are verified by the written proofs and exact Python/C++ verifiers above.
+\end{itemize}
+
+\paragraph{Author contributions and use of AI.}
+Peiwei Wu and Qian Peng conceived the project following their earlier three-length and bounded four-length study \cite{WP26}, formulated the strategy separating five-length real feasibility from multi-layer integral lifting, directed the progression from rank-ticket flows and normal-fan coarsening to polarized vertex-cover certificates, cumulative sharing, acyclic price transfers, and the $G_5$/$G_6$ lifting dichotomy, reviewed the mathematical arguments, and take full responsibility for the paper. Under the authors' direction, OpenAI Codex derived the common-quota, normal-fan, polarized-cone, and modular cycle-basis proofs, built the certificate archive, implemented the Python and C++ verifiers, and wrote the Lean~4.33.1 supporting proofs; Google Gemini independently re-ran the polarized-certificate replay, normalized-volume audit, $75{,}938$-case C++ lifting verifier, and Lean~4.33.1 kernel check, verified the external bibliography, designed Figure~\ref{fig:staircase}, and assisted with manuscript preparation and typesetting.
+
+\begin{thebibliography}{99}
+
+\bibitem{AKW25}
+J.~Allsop, D.~Kotlar, and I.~M.~Wanless, \emph{Outline rectangles, allocations, and Latin Young diagrams}, \arxivref{2511.10548}, 2025.
+
+\bibitem{BHIKS10}
+W.~Bruns, R.~Hemmecke, B.~Ichim, M.~K\"oppe, and C.~S\"oger, \emph{Challenging computations of Hilbert bases of cones associated with algebraic statistics}, Exp.\ Math.\ \textbf{20} (2011), 25--33 (\arxivref{1001.4145}).
+
+\bibitem{CT25}
+T.~Y.~Chow and M.~G.~Tiefenbruck, \emph{The Latin Tableau Conjecture}, Electron.\ J.\ Combin.\ \textbf{32}(2) (2025), \#P2.48, \doiref{10.37236/13248} (\arxivref{2408.04086}).
+
+\bibitem{WP26}
+P.~Wu and Q.~Peng, \emph{Dominant colorings of Ferrers diagrams with few distinct row lengths}, Zenodo, 2026, \doiref{10.5281/zenodo.24767107}.
+
+\end{thebibliography}
+
+\end{document}

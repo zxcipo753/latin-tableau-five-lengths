@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "The Latin Tableau Conjecture for at most five distinct row lengths"
+message: "If you use this manuscript, proof verifiers, or certificate archive, please cite it as below."
+type: software
+authors:
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - given-names: Qian
+    family-names: Peng
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+    email: "qianpeng@student.unimelb.edu.au"
+version: "1.0.0"
+date-released: "2026-12-04"
+license: MIT
+repository-code: "https://github.com/zxcipo753/latin-tableau-five-lengths"
+keywords:
+  - Latin tableau conjecture
+  - Ferrers diagram
+  - dominant coloring
+  - edge coloring
+  - matching polytopes
+  - normal fan
+  - integral lifting
