@@ -2,7 +2,7 @@
 
 Peiwei Wu and Qian Peng · Version 1.1.0 · 5 December 2026
 
-[Manuscript (PDF)](latin-tableau-five-lengths.pdf) · [LaTeX source](latin-tableau-five-lengths.tex) · [Release `v1.1.0`](https://github.com/zxcipo753/latin-tableau-five-lengths/releases/tag/v1.1.0)
+[Manuscript (PDF)](latin-tableau-five-lengths.pdf) · [LaTeX source](latin-tableau-five-lengths.tex) · [Release `v1.1.0`](https://github.com/zxcipo753/latin-tableau-five-lengths/releases/tag/v1.1.0) · [Zenodo `v1.1.0` (`doi:10.5281/zenodo.24833810`)](https://doi.org/10.5281/zenodo.24833810) · [All versions (`doi:10.5281/zenodo.24833809`)](https://doi.org/10.5281/zenodo.24833809)
 
 ## Summary
 

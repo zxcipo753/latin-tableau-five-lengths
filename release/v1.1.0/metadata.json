@@ -73,7 +73,7 @@
       "scheme": "url",
       "identifier": "https://github.com/zxcipo753/latin-tableau-five-lengths/releases/tag/v1.1.0",
       "relation_type": {
-        "id": "isSupplementTo"
+        "id": "issupplementto"
       },
       "resource_type": {
         "id": "software"

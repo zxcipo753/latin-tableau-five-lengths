@@ -1,0 +1,22 @@
+{
+  "record_id": "24833810",
+  "version": "1.1.0",
+  "version_doi": "10.5281/zenodo.24833810",
+  "concept_doi": "10.5281/zenodo.24833809",
+  "zenodo_url": "https://zenodo.org/records/24833810",
+  "default_preview": "latin-tableau-five-lengths.pdf",
+  "creators": [
+    [
+      "Wu, Peiwei",
+      null
+    ],
+    [
+      "Peng, Qian",
+      null
+    ]
+  ],
+  "files": {
+    "latin-tableau-five-lengths-v1.1.0.zip": 328709,
+    "latin-tableau-five-lengths.pdf": 153880
+  }
+}
