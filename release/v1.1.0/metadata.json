@@ -1,0 +1,97 @@
+{
+  "title": "The Latin Tableau Conjecture for at most five distinct row lengths",
+  "resource_type": {
+    "id": "publication-preprint"
+  },
+  "publication_date": "2026-12-05",
+  "creators": [
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Peiwei",
+        "family_name": "Wu",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0008-3096-1669"
+          }
+        ]
+      }
+    },
+    {
+      "person_or_org": {
+        "type": "personal",
+        "given_name": "Qian",
+        "family_name": "Peng",
+        "identifiers": [
+          {
+            "scheme": "orcid",
+            "identifier": "0009-0009-2486-2485"
+          }
+        ]
+      }
+    }
+  ],
+  "description": "<p>For a finite Ferrers diagram D, let h<sub>D</sub>(k) be the maximum number of cells covered by a union of k matchings. The Latin Tableau Conjecture of Chow and Tiefenbruck asserts that D admits a proper coloring whose color-size partition is dominated by the increments q<sub>k</sub> = h<sub>D</sub>(k) &minus; h<sub>D</sub>(k &minus; 1). We prove this conjecture for every Ferrers diagram with at most five distinct positive row lengths, with no bound on row multiplicities, board dimensions, or number of colors.</p><p>Using rank-ticket tables and stable-matching straightening, we formulate both fractional and integral proper colorings for r distinct row lengths as Minkowski-sum membership in C(r &minus; 1, 2) northwest prefix coordinates. Coarsening the common normal fan of the resulting matching polytopes yields 12 extreme price rays for r = 4 (settled in closed form) and 136 directed rays in 82 transpose classes for r = 5, all certified over R<sub>&ge;0</sub><sup>10</sup> by exact rational polarized vertex-cover cones, cumulative level-budget sharing, and acyclic price transfers (10,299 base chambers, 11,227 leaves, 1,512,439 exact quadratic checks), audited to exact normalized simplex volume 1 over 130,435 simplices and 852 wall-split equalities. Representing boundary transfers as auxiliary transportation layers reduces integral lifting for r = 5 to a 13-edge bipartite core G'<sub>5</sub>, where exhaustive modular fundamental-cycle enumeration lifts all 75,938 fractional residual vertices (2,168,673 independent cycle sets, 51,280 modular points, 109 layer-margin types). Conversely, arbitrary-margin multi-layer integral lifting on the triangular block graph G<sub>r</sub> holds if and only if r &le; 5, failing for all r &ge; 6 via Vlach's six-layer half-integral obstruction. Core algebraic inequalities are checked in Lean 4.33.1.</p><p><strong>Author contributions and use of AI.</strong> Peiwei Wu and Qian Peng conceived the project as a continuation of their earlier three-length and bounded four-length study (doi:10.5281/zenodo.24767107), established the two-stage strategy separating five-length fractional feasibility from multi-layer integral lifting, directed the normal-fan, polarized-cone, and G<sub>5</sub>/G<sub>6</sub> dichotomy developments, audited the proofs, and take full responsibility for the paper. Under the authors' direction, OpenAI Codex derived the algebraic reductions, built the certificate archive, implemented the Python and C++ verifiers, and wrote the Lean 4.33.1 lemmas; Google Gemini independently re-ran the certificate replay, normalized-volume audit, 75,938-case lifting verifier, and Lean 4.33.1 check, verified the citations, designed Figure 1, and assisted with manuscript revision and typesetting.</p><p><a href=\"https://github.com/zxcipo753/latin-tableau-five-lengths\">GitHub repository (manuscript, verifiers, certificate archive, and Lean 4.33.1 support)</a>. Correspondence: qianpeng@student.unimelb.edu.au.</p>",
+  "publisher": "Zenodo",
+  "rights": [
+    {
+      "id": "cc-by-4.0"
+    }
+  ],
+  "languages": [
+    {
+      "id": "eng"
+    }
+  ],
+  "version": "1.1.0",
+  "subjects": [
+    {
+      "subject": "Latin tableau conjecture"
+    },
+    {
+      "subject": "Ferrers diagram"
+    },
+    {
+      "subject": "dominant coloring"
+    },
+    {
+      "subject": "edge coloring"
+    },
+    {
+      "subject": "matching polytopes"
+    },
+    {
+      "subject": "normal fan"
+    },
+    {
+      "subject": "integral lifting"
+    }
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "url",
+      "identifier": "https://github.com/zxcipo753/latin-tableau-five-lengths/releases/tag/v1.1.0",
+      "relation_type": {
+        "id": "isSupplementTo"
+      },
+      "resource_type": {
+        "id": "software"
+      }
+    },
+    {
+      "scheme": "doi",
+      "identifier": "10.37236/13248",
+      "relation_type": {
+        "id": "references"
+      }
+    },
+    {
+      "scheme": "doi",
+      "identifier": "10.5281/zenodo.24767107",
+      "relation_type": {
+        "id": "continues"
+      }
+    }
+  ]
+}
